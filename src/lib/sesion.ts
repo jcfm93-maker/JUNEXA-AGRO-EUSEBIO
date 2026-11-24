@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,6 +13,8 @@ export type Contexto = {
 
 // Devuelve el usuario y su empresa activa. Redirige si falta alguno.
 export const obtenerContexto = cache(async (): Promise<Contexto> => {
+  // Siempre en tiempo de petición: la sesión y las fechas ("hoy") dependen del momento.
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

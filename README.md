@@ -36,11 +36,13 @@ DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 - Los registros económicos y documentales no se borran: se archivan (`archivado_en`), y
   `select proteger_borrado('tabla');` impide el borrado físico.
 - El histórico (`auditoria`) no se puede modificar ni borrar.
+- Permisos: administrador y encargado crean y editan; el trabajador consulta y registra mantenimientos.
+- Las claves ajenas incluyen `organizacion_id`, así un registro nunca puede apuntar a datos de otra empresa.
 
 ## Fases
 
-1. Base: acceso, empresas y roles, auditoría, borrado lógico. ← esta fase
-2. Fincas, parcelas, cultivos, variedades y campañas.
+1. Base: acceso, empresas y roles, auditoría, borrado lógico. Hecha.
+2. Fincas, parcelas (SIGPAC), campañas y cultivos; vehículos y maquinaria con ITV, seguro y mantenimientos. Hecha.
 3. Gastos y reparto entre parcelas.
 4. Cosechas, ingresos y rentabilidad.
 5. Control de agua.

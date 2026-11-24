@@ -13,8 +13,8 @@ export default async function NuevaEmpresa() {
   if (!user) redirect("/login");
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-linea bg-white p-8 shadow-sm">
+    <main className="acceso">
+      <div className="caja">
         <h1 className="font-titulo text-2xl font-semibold">Da de alta tu explotación</h1>
         <p className="mt-1 mb-6 text-sm text-gris">Serás su administrador. Más adelante podrás invitar a encargados y trabajadores.</p>
         <FormularioEmpresa />
