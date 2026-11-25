@@ -8,3 +8,11 @@ export function supabaseEnv() {
   }
   return { url, key };
 }
+
+// Si están definidas, la app entra sola con esta cuenta interna (sin pantalla de login).
+// Solo en el servidor: nunca con prefijo NEXT_PUBLIC_.
+export function accesoDirecto(): { email: string; password: string } | null {
+  const email = process.env.JUNEXA_ACCESO_EMAIL;
+  const password = process.env.JUNEXA_ACCESO_CLAVE;
+  return email && password ? { email, password } : null;
+}

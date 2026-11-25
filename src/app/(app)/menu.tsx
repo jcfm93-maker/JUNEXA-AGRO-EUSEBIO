@@ -58,7 +58,7 @@ function grupos(nombreEmpresa: string): Grupo[] {
 
 const sinQuery = (h: string) => h.split("?")[0];
 
-export function Menu({ nombreEmpresa, esAdmin }: { nombreEmpresa: string; esAdmin: boolean }) {
+export function Menu({ nombreEmpresa, esAdmin, conSesion }: { nombreEmpresa: string; esAdmin: boolean; conSesion: boolean }) {
   const ruta = usePathname();
   const lista = grupos(nombreEmpresa).map((g) => ({ ...g, items: g.items.filter((i) => !i.soloAdmin || esAdmin) }));
   const grupoActual = lista.find((g) => g.items.some((i) => i.href && !i.href.includes("?") && sinQuery(i.href) === ruta))?.id ?? null;
@@ -155,13 +155,17 @@ export function Menu({ nombreEmpresa, esAdmin }: { nombreEmpresa: string; esAdmi
             <Icono nombre="info" tam={22} />
             Acerca de
           </Link>
-          <span className="sep" aria-hidden />
-          <form action="/auth/salir" method="post">
-            <button type="submit">
-              <Icono nombre="out" tam={22} />
-              Cerrar sesión
-            </button>
-          </form>
+          {conSesion && (
+            <>
+              <span className="sep" aria-hidden />
+              <form action="/auth/salir" method="post">
+                <button type="submit">
+                  <Icono nombre="out" tam={22} />
+                  Cerrar sesión
+                </button>
+              </form>
+            </>
+          )}
         </div>
       </nav>
       {abierto && <div className="navscrim" onClick={() => setAbierto(false)} />}

@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseEnv } from "./env";
+import { accesoDirecto, supabaseEnv } from "./env";
 
 const RUTAS_PUBLICAS = ["/login", "/registro", "/auth"];
 
@@ -27,6 +27,26 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
   const path = request.nextUrl.pathname;
+
+  // Acceso directo (sin pantalla de login): se entra con la cuenta interna de la app.
+  const directo = accesoDirecto();
+  if (directo) {
+    if (!user) {
+      const { data: entrada, error } = await supabase.auth.signInWithPassword(directo);
+      if (error || !entrada.session)
+        return new NextResponse(`No se pudo abrir la aplicación: ${error?.message ?? "sin sesión"}`, { status: 503 });
+    }
+    if (path === "/login" || path.startsWith("/auth/salir")) {
+      const destino = request.nextUrl.clone();
+      destino.pathname = "/";
+      destino.search = "";
+      const r = NextResponse.redirect(destino);
+      response.cookies.getAll().forEach((c) => r.cookies.set(c));
+      return r;
+    }
+    return response;
+  }
+
   const publica = RUTAS_PUBLICAS.some((r) => path === r || path.startsWith(`${r}/`));
 
   if (!user && !publica) {
