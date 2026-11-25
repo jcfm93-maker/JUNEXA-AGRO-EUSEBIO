@@ -1,11 +1,26 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { claveSitio, COOKIE_CLAVE, sello } from "@/lib/clave";
 import { accesoDirecto, supabaseEnv } from "./env";
 
 const RUTAS_PUBLICAS = ["/login", "/registro", "/auth"];
 
 // Refresca la sesión en cada petición y protege las rutas privadas.
 export async function updateSession(request: NextRequest) {
+  // Clave del sitio: sin la cookie correcta solo se ve la pantalla de la clave.
+  const clave = claveSitio();
+  if (clave) {
+    const enClave = request.nextUrl.pathname === "/clave";
+    const valida = request.cookies.get(COOKIE_CLAVE)?.value === (await sello(clave));
+    if (!valida && !enClave) {
+      const destino = request.nextUrl.clone();
+      destino.pathname = "/clave";
+      destino.search = "";
+      return NextResponse.redirect(destino);
+    }
+    if (enClave) return valida ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
   const { url, key } = supabaseEnv();
 
