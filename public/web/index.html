@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="App de gestión agrícola: arrendamientos, cultivos, albaranes, gastos, cobros y cuaderno de campo para SIEX.">
+<title>JUNEXA AGRO · Gestión agrícola</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: web comercial para agricultores, clara y cercana
+   IDEA el propio campo de brócoli con el móvil de la app en la mano: lo que ves es lo que usas
+   PICTURE escena ilustrada de surcos de brócoli al atardecer con un móvil mostrando la app real
+   COLOUR noche azul marino de la app #0d1b2a, verde hoja #3fbf6a, blanco, amarillo trigo #f5c542 para lo importante
+   TYPE Outfit 700 + Inter
+   LAYOUT portátil: título arriba a la izquierda sobre la escena a todo ancho; móvil: título, escena, botones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#10223a,#e8eef5);--soft:light-dark(#4a5b70,#a8b6c6);--line:light-dark(#dfe6ee,#22344a);--panel:light-dark(#f3f7f2,#122233);--navy:#0d1b2a;--leaf:#3fbf6a;--leaf2:#1f8f4a;--wheat:#f5c542}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:inherit}
+.in{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px max(5vw,16px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font:700 20px Outfit,sans-serif;text-decoration:none}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.links a{text-decoration:none;font-size:15px;opacity:.85}
+.links a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.g{background:linear-gradient(135deg,#5ad17f,var(--leaf2));color:#fff}
+.btn.g:hover{filter:brightness(1.08)}
+.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.hero{position:relative;background:var(--navy);color:#fff;overflow:hidden}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;padding:clamp(36px,6vw,80px) max(5vw,16px) 0;max-width:1240px;margin:0 auto;min-height:min(88svh,760px)}
+.hero h1{font-size:clamp(36px,5.4vw,64px);max-width:13ch}
+.hero p.lead{font-size:clamp(17px,1.6vw,20px);max-width:36ch;margin:18px 0 26px;color:#d6e2ee}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trial{margin-top:14px;font-size:14px;color:#b9c8d8}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:32px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.card svg{width:56px;height:56px}
+.card p{color:var(--soft);margin-top:6px}
+.card ul{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+.siex{background:var(--leaf2);color:#fff}
+.siex .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.siex p{margin-top:14px;font-size:17px;color:#e3f6ea}
+.book{background:#fff;color:#10223a;border-radius:16px;padding:20px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.book h3{font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font:600 12px Inter,sans-serif;background:#e4f6ea;color:var(--leaf2);border-radius:20px;padding:3px 10px}
+.scroll{overflow-x:auto}
+.book table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.book th{text-align:left;color:#5b6b7e;font-weight:500;border-bottom:1px solid #dfe6ee;padding:6px 6px}
+.book td{border-bottom:1px solid #eef2f6;padding:8px 6px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.step b{display:flex;width:44px;height:44px;border-radius:50%;background:var(--leaf);color:#fff;align-items:center;justify-content:center;font:700 20px Outfit,sans-serif;margin-bottom:12px}
+.step p{color:var(--soft);margin-top:6px}
+.price{background:var(--panel)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px;max-width:900px}
+.plan{display:flex;flex-direction:column}
+.plan ul{flex:1}
+.plan h3{font-size:22px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.plan.alt{border-color:var(--line)}
+.btn.l{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--leaf)}
+.plan{background:var(--bg);border:2px solid var(--leaf);border-radius:20px;padding:28px}
+.amt{font:700 64px/1 Outfit,sans-serif;letter-spacing:-.03em}
+.amt small{font-size:18px;font-weight:500;color:var(--soft);letter-spacing:0}
+.plan ul{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:8px}
+.plan li{padding-left:28px;position:relative}
+.plan li::before{content:"";position:absolute;left:4px;top:7px;width:12px;height:7px;border-left:3px solid var(--leaf);border-bottom:3px solid var(--leaf);transform:rotate(-45deg)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.forms .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.box{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--bg)}
+.box.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.box.dark p,.box.dark label{color:#c9d6e3}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--soft)}
+.full{grid-column:1/-1}
+input,select,textarea{font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.box.dark input,.box.dark select,.box.dark textarea{background:#152a40;border-color:#2c4560;color:#fff}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--leaf);outline-offset:1px}
+.ok{grid-column:1/-1;background:#e4f6ea;color:#14532d;border-radius:12px;padding:14px;font-weight:500}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{color:var(--soft);margin-top:8px;max-width:70ch}
+footer{background:var(--navy);color:#c9d6e3;font-size:14px}
+footer .in{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.pay{position:fixed;inset:0;z-index:20;background:rgba(5,12,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.paybox{background:#fff;color:#10223a;border-radius:20px;max-width:440px;width:100%;padding:26px;max-height:92vh;overflow:auto}
+.paybox h3{font-size:24px;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e6ecf2}
+.stripe{border:2px dashed #b9c6d4;border-radius:14px;padding:16px;margin:16px 0;color:#4a5b70;font-size:14px;text-align:center}
+.paybox .x{float:right;background:none;border:0;font-size:26px;cursor:pointer;color:#4a5b70;line-height:1}
+.paybox input{background:#fff;color:#10223a;border-color:#cdd7e1}
+.check{width:64px;height:64px;border-radius:50%;background:#e4f6ea;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.sample{background:var(--wheat);color:#3a2a00;text-align:center;font-size:13px;padding:6px 16px}
+@media(max-width:720px){.plans{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.siex .in,.forms .in{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.links a.hide{display:none}.hero .txt{min-height:640px}}
+@media(max-width:520px){form{grid-template-columns:1fr}.links{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#inicio">
+    <svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1f8f4a"/><stop offset="1" stop-color="#7be08f"/></linearGradient></defs><path d="M6 26C6 12 15 5 27 5c0 13-8 21-21 21z" fill="url(#lg)"/><path d="M8 24 21 11" stroke="#0d1b2a" stroke-width="2" stroke-linecap="round"/></svg>
+    JUNEXA AGRO
+  </a>
+  <div class="links">
+    <a class="hide" href="#que-hace">Qué hace</a>
+    <a class="hide" href="#siex">SIEX</a>
+    <a class="hide" href="#precio">Precio</a>
+    <a href="#soporte">Soporte</a>
+    <a class="btn o sm" href="/login">Entrar</a>
+    <a class="btn g sm" href="#contacto">Quiero probarla</a>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <svg class="scene" id="scene" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="txt">
+    <h1>Tu explotación, en el bolsillo</h1>
+    <p class="lead">Arrendamientos, plantaciones, albaranes, gastos y cobros en una app sencilla. Y el cuaderno de campo listo para SIEX.</p>
+    <div class="cta">
+      <a class="btn g" href="#contacto">Quiero que me llaméis</a>
+      <a class="btn o" href="#que-hace">Ver qué hace</a>
+    </div>
+    <p class="trial">Para cualquier explotación: hortalizas, frutales, olivar o cereal. En el móvil y en el ordenador.</p>
+  </div>
+</header>
+
+<section class="band" id="que-hace">
+  <div class="in">
+    <h2>Todo lo de la finca, sin papeles</h2>
+    <p style="color:var(--soft);margin-top:10px;max-width:60ch">Cinco cosas que hoy llevas en libretas, Excel y carpetas, juntas en un solo sitio.</p>
+    <div class="feat">
+      <div class="card">
+        <svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#e4f6ea"/><path d="M12 38h32M14 38V24l14-8 14 8v14" fill="none" stroke="#1f8f4a" stroke-width="3" stroke-linejoin="round"/><rect x="24" y="28" width="8" height="10" fill="#1f8f4a"/></svg>
+        <div><h3>Arrendamientos de tierras</h3><p>Cada finca arrendada con su dueño, precio, fin de contrato y si la renta está pagada.</p><ul><li>Aviso antes de que venza un contrato</li><li>Mapa de fincas: verde pagada, marrón pendiente</li></ul></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#e4f6ea"/><circle cx="22" cy="22" r="7" fill="#3fbf6a"/><circle cx="33" cy="20" r="8" fill="#1f8f4a"/><circle cx="28" cy="30" r="7" fill="#3fbf6a"/><path d="M28 36v10" stroke="#1f8f4a" stroke-width="3"/></svg>
+        <div><h3>Cultivos y plantaciones</h3><p>Semana, variedad, plantas pedidas y plantadas, semillero, finca y fecha prevista de cosecha.</p><ul><li>Cosechado frente a esperado</li><li>Riegos, abonos y tratamientos por semana</li></ul></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#e4f6ea"/><rect x="16" y="11" width="24" height="34" rx="3" fill="#fff" stroke="#1f8f4a" stroke-width="3"/><path d="M21 20h14M21 26h14M21 32h8" stroke="#1f8f4a" stroke-width="2.5"/><path d="M26 40c3-4 5 2 9-2" stroke="#f5a623" stroke-width="2.5" fill="none"/></svg>
+        <div><h3>Albaranes</h3><p>Haz una foto al albarán que te dan, o crea el tuyo y que lo firmen con el dedo en la pantalla.</p><ul><li>Entra solo en el stock</li><li>PDF listo para enviar o imprimir</li></ul></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#e4f6ea"/><path d="M14 40l8-10 7 6 13-16" fill="none" stroke="#1f8f4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="20" r="4" fill="#f5a623"/></svg>
+        <div><h3>Gastos y cobros</h3><p>Lo que pagas a cada proveedor y lo que te deben las cooperativas y compradores.</p><ul><li>Coste y beneficio de cada parcela</li><li>Facturas pendientes de cobro a la vista</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band siex" id="siex">
+  <div class="in">
+    <div>
+      <h2>Cuaderno de campo válido para SIEX</h2>
+      <p>El cuaderno digital de explotación pasa a ser obligatorio (Real Decreto 1054/2022). JUNEXA AGRO lo va rellenando mientras trabajas: cada tratamiento, abonado y riego que apuntas ya queda en el cuaderno.</p>
+      <p>Cuando te lo pidan, lo descargas en el formato del SIEX o se lo pasas a tu técnico o cooperativa. Sin copiar nada a mano.</p>
+    </div>
+    <div class="book">
+      <h3>Cuaderno 2026-27 · Tratamientos <span class="tag">Listo para SIEX</span></h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Fecha</th><th>Parcela</th><th>Cultivo</th><th>Producto</th><th>Dosis</th></tr></thead>
+        <tbody id="cuaderno"></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Empezar es fácil</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Eliges tu plan</h3><p>Pagas con tarjeta en un minuto. Si tienes dudas antes, déjanos tu teléfono y te llamamos.</p></div>
+      <div class="step"><b>2</b><h3>La haces tuya</h3><p>Pones tu nombre o el de tu empresa, subes tu foto o logo y tus datos fiscales. Así salen en tus facturas y albaranes.</p></div>
+      <div class="step"><b>3</b><h3>Te la enseñamos y a trabajar</h3><p>Una visita guiada te muestra cada parte de la app. Si no te hace falta, la saltas y entras directamente.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band price" id="precio">
+  <div class="in">
+    <div>
+      <h2>Dos planes, todas las funciones</h2>
+      <p style="color:var(--soft);margin-top:12px;max-width:52ch;font-size:17px">Pagas cada mes con tarjeta y puedes cambiar de plan o darte de baja cuando quieras. Sin permanencia y sin instalar nada.</p>
+    </div>
+    <div class="plans">
+      <div class="plan alt">
+        <h3>Básico</h3>
+        <div class="amt">29 € <small>/ mes + IVA</small></div>
+        <ul>
+          <li>Acceso para 1 persona</li>
+          <li>Todas las funciones</li>
+          <li>Cuaderno de campo para SIEX</li>
+          <li>Copias de seguridad diarias</li>
+          <li>Soporte por correo</li>
+        </ul>
+        <form method="post" action="/api/stripe/checkout" style="display:block;margin:0"><input type="hidden" name="plan" value="basico"><button class="btn l" style="width:100%">Suscribirme al Básico</button></form>
+      </div>
+      <div class="plan">
+        <h3>Equipo <span class="tag">Para tu encargado y tu técnico</span></h3>
+        <div class="amt">50 € <small>/ mes + IVA</small></div>
+        <ul>
+          <li>Hasta 5 personas</li>
+          <li>Todo lo del plan Básico</li>
+          <li>Cada persona con su propio acceso</li>
+          <li>Soporte por teléfono y correo</li>
+        </ul>
+        <form method="post" action="/api/stripe/checkout" style="display:block;margin:0"><input type="hidden" name="plan" value="equipo"><button class="btn g" style="width:100%">Suscribirme al Equipo</button></form>
+      </div>
+    </div>
+    <p class="note">Pago seguro con Stripe. Los dos planes empiezan con 14 días de prueba gratis.</p>
+  </div>
+</section>
+
+<section class="band forms" id="contacto">
+  <div class="in">
+    <div class="box">
+      <h2 style="font-size:32px">¿Te interesa? Te llamamos</h2>
+      <p style="color:var(--soft);margin-top:8px">Déjanos tu teléfono y te enseñamos la app sin compromiso.</p>
+      <form id="fLead"><input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <label>Nombre<input id="l-nombre" name="nombre" required autocomplete="name"></label>
+        <label>Teléfono<input id="l-tel" name="telefono" type="tel" required autocomplete="tel" inputmode="tel"></label>
+        <label>Pueblo o provincia<input id="l-zona" name="zona"></label>
+        <label>Hectáreas aprox.<input id="l-ha" name="hectareas" inputmode="decimal"></label>
+        <label class="full">¿Qué cultivas?<input id="l-cult" name="cultivos" placeholder="Hortalizas, olivo, almendro…"></label>
+        <label class="full">¿Cuándo te viene mejor que llamemos?<select id="l-hora" name="hora"><option>Por la mañana</option><option>A mediodía</option><option>Por la tarde</option></select></label>
+        <label class="chk full"><input type="checkbox" id="l-ok" required>Acepto que me llaméis para contarme lo de JUNEXA AGRO.</label>
+        <div class="full"><button class="btn g" type="submit">Que me llamen</button></div>
+      </form>
+    </div>
+    <div class="box dark" id="soporte">
+      <h2 style="font-size:32px">Soporte para clientes</h2>
+      <p style="margin-top:8px">¿Ya usas JUNEXA AGRO y algo no va? Cuéntanos qué pasa y te respondemos en el día.</p>
+      <form id="fSop"><input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <label class="full">Correo de tu cuenta<input id="s-mail" name="email" type="email" required autocomplete="email"></label>
+        <label class="full">¿Sobre qué es?<select id="s-tema" name="tema"><option>No me deja entrar</option><option>Algo no se guarda</option><option>Duda de cómo se hace</option><option>Pagos y facturas</option><option>Otra cosa</option></select></label>
+        <label class="full">Cuéntanos<textarea id="s-msg" name="mensaje" required></textarea></label>
+        <div class="full"><button class="btn g" type="submit">Enviar aviso</button></div>
+      </form>
+      <p style="margin-top:16px;font-size:14px">También por teléfono: 600 000 000</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="preguntas">
+  <div class="in" style="max-width:860px">
+    <h2>Preguntas frecuentes</h2>
+    <details open><summary>¿Necesito saber de ordenadores?</summary><p>No. Está pensada para usarla en la finca con el móvil: botones grandes, pocos campos y frases claras.</p></details>
+    <details><summary>¿Funciona sin cobertura?</summary><p>Sí. Lo que apuntes se guarda en el móvil y se sube solo cuando vuelve la señal.</p></details>
+    <details><summary>¿Qué pasa con mis datos si me doy de baja?</summary><p>Son tuyos. Antes de irte puedes descargarlo todo en Excel y PDF.</p></details>
+    <details><summary>¿Puede entrar mi técnico o mi encargado?</summary><p>Sí, con el plan Equipo pueden entrar hasta 5 personas, cada una con su propio acceso. Puedes pasar del Básico al Equipo en cualquier momento.</p></details>
+  </div>
+</section>
+
+<footer class="band" id="acceso" style="padding-block:32px">
+  <div class="in">
+    <span class="logo" style="color:#fff">JUNEXA AGRO</span>
+    <span>contacto@junexa-agro.es · 600 000 000</span>
+    <a class="btn o sm" href="/login">Entrar a mi cuenta</a>
+  </div>
+</footer>
+
+<script>
+{
+const rows=[["28/11","Los Llanos","Brócoli","Azoxistrobin","1 l/ha"],["27/11","La Vega","Lechuga","Cobre 50%","2 kg/ha"],["25/11","El Cerro","Almendro","Spinosad","0,2 l/ha"],["22/11","Finca Norte","Olivar","Abono 15-5-30","25 kg/ha"]];
+document.getElementById('cuaderno').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+
+const s=document.getElementById('scene');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let g='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2a"/><stop offset=".55" stop-color="#1d3550"/><stop offset="1" stop-color="#e0915a"/></linearGradient><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a1e"/><stop offset="1" stop-color="#1c140e"/></linearGradient><radialGradient id="sun"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>'+
+'<g id="br"><ellipse cx="0" cy="4" rx="22" ry="6" fill="#000" opacity=".25"/><path d="M-20 0c-6-14 6-22 14-16 4-10 18-8 18 2 10-4 16 8 8 14z" fill="#2f9a52"/><circle cx="-6" cy="-12" r="8" fill="#5fae6b"/><circle cx="6" cy="-14" r="9" fill="#4f9e5e"/><circle cx="0" cy="-6" r="7" fill="#6cbf78"/></g></defs>';
+g+='<rect width="1440" height="760" fill="url(#sky)"/><circle cx="1180" cy="430" r="200" fill="url(#sun)"/><circle cx="1180" cy="440" r="46" fill="#ffcf73"/>';
+g+='<path d="M0 450 C200 410 380 440 560 420 S960 400 1440 430 V500 H0z" fill="#24384e"/><path d="M0 480 C260 455 520 475 760 460 S1200 450 1440 470 V520 H0z" fill="#2e4a3a"/>';
+g+='<rect y="490" width="1440" height="270" fill="url(#soil)"/>';
+for(let r=0;r<7;r++){const y=505+r*r*6+r*14,sc=.35+r*.22,gap=70*sc+18;
+  g+='<path d="M0 '+(y+6*sc)+'H1440" stroke="#4a3626" stroke-width="'+(6*sc)+'"/>';
+  for(let x=-20+(r%2)*gap/2;x<1460;x+=gap){g+='<use href="#br" transform="translate('+(x+rnd()*8).toFixed(1)+' '+y+') scale('+(sc*(.9+rnd()*.2)).toFixed(2)+')"/>';}}
+// teléfono
+g+='<g transform="translate(1010 150) rotate(6)"><rect x="8" y="12" width="250" height="500" rx="34" fill="#000" opacity=".35"/><rect width="250" height="500" rx="34" fill="#111"/><rect x="10" y="10" width="230" height="480" rx="26" fill="#0d1b2a"/><rect x="95" y="20" width="60" height="8" rx="4" fill="#222"/>'+
+'<text x="26" y="64" fill="#fff" font-family="Outfit" font-size="19" font-weight="600">Buenas tardes, Juan</text>'+
+'<text x="26" y="86" fill="#9fb3c8" font-family="Inter" font-size="12">Avisos de hoy</text>';
+const cards=[["Renta de La Vega","pagada · 1.200 €","#3fbf6a"],["Albarán 0142","firmado por Coop. Sur","#3fbf6a"],["Cobro pendiente","Hortícola Mar · 3.480 €","#f5c542"],["Brócoli Los Llanos","cosecha en 9 días","#5aa9e6"]];
+cards.forEach((c,i)=>{const y=104+i*82;g+='<rect x="22" y="'+y+'" width="206" height="68" rx="14" fill="#152a40"/><rect x="22" y="'+y+'" width="6" height="68" rx="3" fill="'+c[2]+'"/><text x="40" y="'+(y+28)+'" fill="#fff" font-family="Inter" font-size="14" font-weight="600">'+c[0]+'</text><text x="40" y="'+(y+50)+'" fill="#a8b6c6" font-family="Inter" font-size="12">'+c[1]+'</text>';});
+g+='<rect x="22" y="436" width="206" height="40" rx="12" fill="#2fa95d"/><text x="125" y="461" text-anchor="middle" fill="#fff" font-family="Inter" font-size="14" font-weight="600">+ Apuntar algo</text></g>';
+s.innerHTML=g;
+
+const ok=(f,url,msg)=>{f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button[type=submit]');b.disabled=true;let r={ok:false,error:'No hay conexión. Prueba otra vez.'};try{r=await (await fetch(url,{method:'POST',body:new FormData(f)})).json();}catch{}f.querySelector('.ok')?.remove();const d=document.createElement('div');d.className='ok';if(r.ok){d.textContent=msg;f.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true);}else{d.textContent=r.error||'Algo ha fallado.';d.style.background='#fde8e8';d.style.color='#7a1d1d';b.disabled=false;}f.appendChild(d);});};
+ok(document.getElementById('fLead'),'/api/web/interesados','Gracias. Te llamaremos pronto.');
+ok(document.getElementById('fSop'),'/api/web/soporte','Aviso recibido. Te responderemos en el día.');
+}
+</script>
+</body>
+</html>

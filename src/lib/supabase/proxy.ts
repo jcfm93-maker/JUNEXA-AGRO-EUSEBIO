@@ -4,9 +4,17 @@ import { claveSitio, COOKIE_CLAVE, sello } from "@/lib/clave";
 import { accesoDirecto, supabaseEnv } from "./env";
 
 const RUTAS_PUBLICAS = ["/login", "/registro", "/auth"];
+const RUTAS_WEB = ["/web", "/api/stripe", "/api/web"];
+
+function esRutaWeb(path: string) {
+  return RUTAS_WEB.some((r) => path === r || path.startsWith(`${r}/`));
+}
 
 // Refresca la sesión en cada petición y protege las rutas privadas.
 export async function updateSession(request: NextRequest) {
+  // La web comercial y los avisos de Stripe son públicos: sin clave ni sesión.
+  if (esRutaWeb(request.nextUrl.pathname)) return NextResponse.next({ request });
+
   // Clave del sitio: sin la cookie correcta solo se ve la pantalla de la clave.
   const clave = claveSitio();
   if (clave) {
