@@ -1,3 +1,5 @@
+import type { ClaveOcr } from "./ocr/mapear";
+
 export type FieldType = "text" | "number" | "money" | "date" | "select" | "textarea" | "sector" | "parcela";
 
 export type Field = {
@@ -8,8 +10,8 @@ export type Field = {
   required?: boolean;
   /** Se muestra como columna en la lista */
   list?: boolean;
-  /** Campo que puede rellenar el OCR */
-  ocr?: "fecha" | "importe" | "proveedor" | "numero" | "texto";
+  /** Dato del documento escaneado (OCR) que rellena este campo */
+  ocr?: ClaveOcr;
 };
 
 export type ModuleDef = {
@@ -22,6 +24,8 @@ export type ModuleDef = {
   fields: Field[];
   /** Permite escanear un documento con OCR para rellenar el formulario */
   ocr?: boolean;
+  /** Campos con los que se detectan documentos duplicados */
+  duplicados?: { proveedor: string; numero?: string; cif?: string; importe?: string };
   /** Campo numérico que se suma en el total de la lista */
   totalField?: string;
 };
@@ -33,13 +37,17 @@ export const MODULES: ModuleDef[] = [
     title: "Gastos",
     singular: "gasto",
     icon: "€",
-    description: "Facturas y tickets de la explotación",
+    description: "Facturas, tickets y recibos de la explotación",
     ocr: true,
     totalField: "importe",
+    duplicados: { proveedor: "proveedor", numero: "numero", cif: "cif", importe: "importe" },
     fields: [
-      { name: "fecha", label: "Fecha", type: "date", required: true, list: true, ocr: "fecha" },
-      { name: "proveedor", label: "Proveedor", type: "text", list: true, ocr: "proveedor" },
-      { name: "concepto", label: "Concepto", type: "text", required: true, list: true },
+      { name: "fecha", label: "Fecha", type: "date", required: true, list: true, ocr: "documento.fecha" },
+      { name: "tipo_documento", label: "Tipo de documento", type: "select", options: ["Factura", "Ticket", "Recibo", "Albarán"], ocr: "documento.tipo" },
+      { name: "numero", label: "Nº documento", type: "text", ocr: "documento.numero" },
+      { name: "proveedor", label: "Proveedor", type: "text", list: true, ocr: "proveedor.nombre" },
+      { name: "cif", label: "CIF/NIF proveedor", type: "text", ocr: "proveedor.cif" },
+      { name: "concepto", label: "Concepto", type: "text", required: true, list: true, ocr: "documento.concepto" },
       {
         name: "categoria",
         label: "Categoría",
@@ -47,10 +55,14 @@ export const MODULES: ModuleDef[] = [
         list: true,
         options: ["Abonos", "Fitosanitarios", "Semillas y planta", "Gasóleo", "Agua y riego", "Mano de obra", "Maquinaria", "Reparaciones", "Seguros", "Otros"],
       },
-      { name: "importe", label: "Importe (€)", type: "money", required: true, list: true, ocr: "importe" },
+      { name: "base_imponible", label: "Base imponible (€)", type: "money", ocr: "importes.base" },
+      { name: "iva_pct", label: "IVA (%)", type: "number", ocr: "importes.ivaPct" },
+      { name: "cuota_iva", label: "Cuota IVA (€)", type: "money", ocr: "importes.cuotaIva" },
+      { name: "descuentos", label: "Descuentos (€)", type: "money", ocr: "importes.descuentos" },
+      { name: "importe", label: "Importe total (€)", type: "money", required: true, list: true, ocr: "importes.total" },
       { name: "parcela_id", label: "Parcela", type: "parcela" },
       { name: "sector_id", label: "Sector", type: "sector" },
-      { name: "notas", label: "Notas", type: "textarea", ocr: "texto" },
+      { name: "notas", label: "Notas", type: "textarea" },
     ],
   },
   {
@@ -62,13 +74,18 @@ export const MODULES: ModuleDef[] = [
     description: "Albaranes de entrada y salida",
     ocr: true,
     totalField: "importe",
+    duplicados: { proveedor: "empresa", numero: "numero", cif: "cif", importe: "importe" },
     fields: [
-      { name: "fecha", label: "Fecha", type: "date", required: true, list: true, ocr: "fecha" },
-      { name: "numero", label: "Nº albarán", type: "text", list: true, ocr: "numero" },
+      { name: "fecha", label: "Fecha", type: "date", required: true, list: true, ocr: "documento.fecha" },
+      { name: "numero", label: "Nº albarán", type: "text", list: true, ocr: "documento.numero" },
       { name: "tipo", label: "Tipo", type: "select", options: ["Entrada", "Salida"], required: true, list: true },
-      { name: "empresa", label: "Proveedor / cliente", type: "text", list: true, ocr: "proveedor" },
-      { name: "importe", label: "Importe (€)", type: "money", list: true, ocr: "importe" },
-      { name: "texto", label: "Contenido", type: "textarea", ocr: "texto" },
+      { name: "empresa", label: "Proveedor / cliente", type: "text", list: true, ocr: "proveedor.nombre" },
+      { name: "cif", label: "CIF/NIF", type: "text", ocr: "proveedor.cif" },
+      { name: "base_imponible", label: "Base imponible (€)", type: "money", ocr: "importes.base" },
+      { name: "iva_pct", label: "IVA (%)", type: "number", ocr: "importes.ivaPct" },
+      { name: "cuota_iva", label: "Cuota IVA (€)", type: "money", ocr: "importes.cuotaIva" },
+      { name: "importe", label: "Importe total (€)", type: "money", list: true, ocr: "importes.total" },
+      { name: "texto", label: "Contenido", type: "textarea", ocr: "documento.concepto" },
     ],
   },
   {
@@ -128,14 +145,17 @@ export const MODULES: ModuleDef[] = [
     singular: "entrega",
     icon: "🚚",
     description: "Entregas a cooperativa o clientes",
+    ocr: true,
     totalField: "kg",
+    duplicados: { proveedor: "destino", numero: "albaran" },
     fields: [
-      { name: "fecha", label: "Fecha", type: "date", required: true, list: true },
-      { name: "destino", label: "Cooperativa / cliente", type: "text", required: true, list: true },
-      { name: "producto", label: "Producto", type: "text", list: true },
-      { name: "kg", label: "Kilos", type: "number", required: true, list: true },
-      { name: "precio_kg", label: "Precio €/kg", type: "money" },
-      { name: "albaran", label: "Nº albarán", type: "text", list: true },
+      { name: "fecha", label: "Fecha", type: "date", required: true, list: true, ocr: "documento.fecha" },
+      { name: "destino", label: "Cooperativa / cliente", type: "text", required: true, list: true, ocr: "proveedor.nombre" },
+      { name: "producto", label: "Producto", type: "text", list: true, ocr: "lineas.primera" },
+      { name: "kg", label: "Kilos", type: "number", required: true, list: true, ocr: "lineas.kg" },
+      { name: "precio_kg", label: "Precio €/kg", type: "money", ocr: "lineas.precioKg" },
+      { name: "importe", label: "Importe total (€)", type: "money", ocr: "importes.total" },
+      { name: "albaran", label: "Nº albarán", type: "text", list: true, ocr: "documento.numero" },
     ],
   },
 ];
