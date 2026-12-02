@@ -7,16 +7,21 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "tsx scripts/test-lib.ts"
+    "test": "tsx scripts/test-lib.ts && tsx tests/extract.test.ts",
+    "test:ocr": "tsx --conditions=react-server tests/ocr.test.ts"
   },
   "dependencies": {
     "@geoman-io/leaflet-geoman-free": "^2.18.3",
+    "@napi-rs/canvas": "^0.1.77",
     "@supabase/supabase-js": "^2.57.4",
     "@turf/turf": "^7.2.0",
     "leaflet": "^1.9.4",
     "next": "^15.5.29",
+    "pdfjs-dist": "^4.10.38",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.34.3",
     "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
@@ -24,6 +29,7 @@
     "@types/node": "^22.18.1",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
+    "pdf-lib": "^1.17.1",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"
   }

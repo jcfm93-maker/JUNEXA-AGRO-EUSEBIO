@@ -184,3 +184,25 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
   .mapa-box { height: 62dvh; min-height: 380px; order: -1; }
 }
 .leaflet-container { font: inherit; }
+
+/* ---------- OCR: revisión e indicadores ---------- */
+.ocr-ayuda { font-size: 13px; color: var(--suave); }
+.ocr-res { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ocr-avisos { margin: 0; padding: 8px 12px 8px 28px; background: #fff8e1; border: 1px solid #f4dd94; border-radius: 8px; color: #6b5300; font-size: 13px; display: grid; gap: 4px; }
+.ocr-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ocr-tabla td, .ocr-tabla th { padding: 5px 6px; border-bottom: 1px solid #eef1ec; text-align: left; vertical-align: top; }
+.ocr-tabla th { font-size: 11px; text-transform: uppercase; color: var(--suave); }
+.ocr-tabla td:first-child { color: var(--suave); }
+.ocr-texto { white-space: pre-wrap; font-size: 12px; background: #f6f7f4; padding: 8px; border-radius: 8px; max-height: 220px; overflow: auto; margin: 6px 0 0; }
+.ocr-res details summary, .modal details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--verde-2); }
+.aviso-rojo { background: #fdecec; border-color: #f3b9b9; color: #8a1c1c; }
+.ind { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; white-space: nowrap; vertical-align: middle; letter-spacing: 0.01em; }
+.ind-alta { background: #e3f4d7; color: #2b6a12; }
+.ind-media { background: #fff1c7; color: #7a5900; }
+.ind-baja { background: #fde0e0; color: #9b1c1c; }
+.ind-no-encontrado { background: #eceeea; color: #66706a; }
+.campo-media input, .campo-media select, .campo-media textarea { border-color: #f0c84b; background: #fffdf3; }
+.campo-baja input, .campo-baja select, .campo-baja textarea { border-color: #e88b8b; background: #fff7f7; }
+.campo-no-encontrado input, .campo-no-encontrado select { border-style: dashed; }
+.barra-indet { width: 35% !important; animation: indet 1.2s ease-in-out infinite; }
+@keyframes indet { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
